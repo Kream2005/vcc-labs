@@ -1,5 +1,6 @@
 # TP2 : Le Cloud Infrastructure (IaaS)
 
+
 ## Étape 1
 
 1. Un réseau privé isole les ressources d'un projet et permet aux machines virtuelles de communiquer entre elles en interne. Un routeur externe relie le réseau privé au réseau public du Cloud pour gérer le routage et l'accès extérieur.

@@ -1,0 +1,30 @@
+# Déploiement de Calculator (sources fournies dans le dépôt insa-labs).
+# CALC_DIR = dossier insa-labs/calculator (par défaut : insa-labs cloné à côté de ce dépôt).
+#
+# Les noms de services DOIVENT être ceux utilisés par calc-service
+# (addition, substraction, multiplication, division) : le DNS interne de
+# Docker Compose résout le nom du service vers l'IP du conteneur.
+name: calculator   # réseau créé : calculator_default
+
+services:
+  addition:
+    build: ${CALC_DIR:-../../insa-labs/calculator}/sum-service
+
+  substraction:
+    build: ${CALC_DIR:-../../insa-labs/calculator}/sub-service
+
+  multiplication:
+    build: ${CALC_DIR:-../../insa-labs/calculator}/mul-service
+
+  division:
+    build: ${CALC_DIR:-../../insa-labs/calculator}/div-service
+
+  calculator:
+    build: ${CALC_DIR:-../../insa-labs/calculator}/calc-service
+    ports:
+      - "50000:80"   # port VM : port conteneur
+    depends_on:
+      - addition
+      - substraction
+      - multiplication
+      - division

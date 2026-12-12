@@ -1,0 +1,97 @@
+// Pipeline CI/CD Calculator : build -> push Registry -> deploy Kubernetes
+// À placer à la racine du dépôt Calculator-CICD (avec le dossier kubernetes/).
+pipeline {
+    agent any
+
+    environment {
+        // VM-Registry (IP privée, port 5000)
+        REGISTRY  = '192.168.10.203:5000'
+        VERSION   = 'latest'
+        // Namespace autorisé par le kubeconfig de Jenkins (create_jenkins_k8s.sh)
+        NAMESPACE = 'devops'
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                echo 'Code source récupéré depuis GitHub'
+            }
+        }
+
+        // ---------------- CI ----------------
+        stage('Build calc-service') {
+            steps {
+                dir('calc-service') {
+                    sh 'docker build -t ${REGISTRY}/calculator-calc:${VERSION} .'
+                }
+            }
+        }
+
+        stage('Build sum-service') {
+            steps {
+                dir('sum-service') {
+                    sh 'docker build -t ${REGISTRY}/calculator-sum:${VERSION} .'
+                }
+            }
+        }
+
+        stage('Build sub-service') {
+            steps {
+                dir('sub-service') {
+                    sh 'docker build -t ${REGISTRY}/calculator-sub:${VERSION} .'
+                }
+            }
+        }
+
+        stage('Build mul-service') {
+            steps {
+                dir('mul-service') {
+                    sh 'docker build -t ${REGISTRY}/calculator-mul:${VERSION} .'
+                }
+            }
+        }
+
+        stage('Build div-service') {
+            steps {
+                dir('div-service') {
+                    sh 'docker build -t ${REGISTRY}/calculator-div:${VERSION} .'
+                }
+            }
+        }
+
+        // ---------------- CD ----------------
+        stage('Push images') {
+            steps {
+                sh '''
+                    docker push ${REGISTRY}/calculator-calc:${VERSION}
+                    docker push ${REGISTRY}/calculator-sum:${VERSION}
+                    docker push ${REGISTRY}/calculator-sub:${VERSION}
+                    docker push ${REGISTRY}/calculator-mul:${VERSION}
+                    docker push ${REGISTRY}/calculator-div:${VERSION}
+                '''
+            }
+        }
+
+        stage('Deploy to Kubernetes') {
+            steps {
+                sh '''
+                    kubectl -n ${NAMESPACE} apply -f kubernetes/
+                    # Tag "latest" inchangé : on force le redémarrage pour tirer la nouvelle image
+                    kubectl -n ${NAMESPACE} rollout restart deployment \
+                        calculator-calc calculator-sum calculator-sub calculator-mul calculator-div
+                    kubectl -n ${NAMESPACE} get deployments
+                    kubectl -n ${NAMESPACE} get pods -o wide
+                '''
+            }
+        }
+    }
+
+    post {
+        success {
+            echo 'CI/CD : images construites, publiées et application déployée !'
+        }
+        failure {
+            echo 'CI/CD : échec du pipeline.'
+        }
+    }
+}
