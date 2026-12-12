@@ -20,8 +20,6 @@ vcc-labs/
 │   ├── architecture-tp3.drawio.png
 │   └── README.md
 └── DevOps/
-    ├── infrastructure.md   déroulé des scripts insa-labs et adresses des VM
-    ├── ssh_config          configuration SSH (ProxyJump via vm-k8s)
     ├── TP1/                Kubernetes
     │   ├── configuration/  Deployments + Services des 5 microservices
     │   ├── scripts/        build/push des images, déploiement, réconciliation
@@ -32,12 +30,4 @@ vcc-labs/
         └── README.md
 ```
 
-Chaque dossier de TP contient son propre `README.md` (réponses aux checkpoints, fichiers produits et marche à suivre).
-
-## Prérequis et points d'attention
-
-- Les **sources** (hello-api, Calculator, scripts d'infrastructure) sont fournies par l'enseignante dans `https://github.com/eakopyan/insa-labs` et ne sont pas recopiées ici : ce dépôt ne contient que les fichiers produits pendant les TP.
-- `calc-service` (version `insa-labs`) appelle ses backends par leur **nom** : `addition:50001`, `substraction:50002`, `multiplication:50003`, `division:50004`. Les services Docker Compose et les Services Kubernetes du TP1 portent donc ces noms, sans modifier le code.
-- Le dépôt public `Calculator-CICD` du TP DevOps-2 est une variante dont `calc-service` appelle `calculator-sum`, `calculator-sub`, `calculator-mul`, `calculator-div` : les Services de `DevOps/TP2/kubernetes/` portent ces noms-là. Y copier `DevOps/TP2/Jenkinsfile` et `DevOps/TP2/kubernetes/`.
-- Les manifestes Kubernetes pointent directement vers le Registry (`192.168.10.203:5000`) : TP1 `calculator-xxx:1.0`, TP2 `calculator-xxx:latest` (images construites par Jenkins). Adapter l'IP si l'infrastructure change.
-- Les TP VCC (TP1 à TP3) sont indépendants de l'infrastructure DevOps.
+Chaque dossier de TP contient son propre `README.md` (réponses aux checkpoints ).
